@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobcopilotproduction"
+version = "1.0.0"
+description = "Job Copilot production: a LangGraph supervisor with four specialist agents that check a CV against job posts."
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["langgraph", "langchain", "multi-agent", "groq", "job-search"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "langchain>=1.0,<2.0",
+    "langchain-core>=1.0,<2.0",
+    "langchain-groq>=1.0,<2.0",
+    "langgraph>=1.0,<2.0",
+    "langgraph-supervisor>=0.0.31,<0.1.0",
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.4,<3.0",
+    "python-dotenv>=1.0,<2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+jobcopilot = "main:main"
+
+[tool.setuptools]
+py-modules = ["main", "report"]
+packages = ["agents", "core", "infra"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
