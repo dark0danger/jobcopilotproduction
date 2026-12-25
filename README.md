@@ -4,8 +4,6 @@ A job hunt pipeline built as a supervisor and four agents on LangGraph and LangC
 
 The scores and the priorities are calculated in Python. The model reads the text and proposes, it never gets to invent a number.
 
-Same use case as my earlier repos: [single agent](https://github.com/dark0danger/jobcopilotagent), [swarm and supervisor](https://github.com/dark0danger/jobcopilotswarm) and [research agent](https://github.com/dark0danger/jobcopilotresearch). This one is the production version of the idea.
-
 ## How it works
 
 ```mermaid
