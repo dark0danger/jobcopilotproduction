@@ -1,0 +1,13 @@
+services:
+  jobcopilot:
+    build: .
+    container_name: jobcopilot-production
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-jobcopilot-production}
+    volumes:
+      - ./outputs:/app/outputs
+      - ./data:/app/data
