@@ -1,0 +1,54 @@
+# Light theme matching the Job Copilot mockup.
+
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F8F9FB"
+codeBackgroundColor = "#F3F4F6"
+textColor = "#111827"
+linkColor = "#2563EB"
+borderColor = "#E5E7EB"
+codeTextColor = "#1F2937"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "10px"
+buttonRadius = "10px"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 14
+baseFontWeight = 400
+codeFontSize = "0.85rem"
+headingFontSizes = ["30px", "22px", "18px", "15px", "14px", "12px"]
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+metricValueFontSize = "1.75rem"
+metricValueFontWeight = 700
+linkUnderline = false
+paddingTop = "1.5rem"
+paddingBottom = "2rem"
+
+greenColor = "#059669"
+greenBackgroundColor = "#ECFDF5"
+greenTextColor = "#047857"
+orangeColor = "#D97706"
+orangeBackgroundColor = "#FFFBEB"
+orangeTextColor = "#B45309"
+redColor = "#DC2626"
+redBackgroundColor = "#FEF2F2"
+redTextColor = "#B91C1C"
+blueColor = "#2563EB"
+blueBackgroundColor = "#EFF6FF"
+blueTextColor = "#1D4ED8"
+grayColor = "#6B7280"
+
+[theme.sidebar]
+backgroundColor = "#F8F9FB"
+secondaryBackgroundColor = "#FFFFFF"
+codeBackgroundColor = "#F3F4F6"
+codeTextColor = "#1F2937"
+textColor = "#111827"
+borderColor = "#E5E7EB"
+primaryColor = "#2563EB"
+linkColor = "#2563EB"
+paddingTop = "1.25rem"
+paddingBottom = "1.25rem"

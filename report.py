@@ -27,7 +27,7 @@ def to_markdown(result: JobCopilotResult) -> str:
     for match in result.matches:
         lines.append(
             f"| {_cell(match.title)} ({match.job_id}) | {_cell(match.company)} | {match.score} | "
-            f"{match.verdict} | {', '.join(match.missing) or 'nothing'} |"
+            f"{match.verdict} | {_cell(', '.join(match.missing) or 'nothing')} |"
         )
     lines.append("")
 
@@ -46,7 +46,7 @@ def to_markdown(result: JobCopilotResult) -> str:
         )
         for gap in result.gaps:
             lines.append(
-                f"| {gap.action_id} | {gap.skill} | {gap.demand} | {gap.impact} | {gap.effort} | "
+                f"| {gap.action_id} | {_cell(gap.skill)} | {gap.demand} | {gap.impact} | {gap.effort} | "
                 f"{gap.priority_score} | {_cell(gap.description)} |"
             )
         lines.append("")

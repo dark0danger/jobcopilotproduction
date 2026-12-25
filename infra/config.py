@@ -21,11 +21,11 @@ class Settings(BaseSettings):
 
     # Groq Cloud LLM
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     groq_temperature: float = Field(default=0.0, ge=0.0, le=1.0)
     groq_max_retries: int = Field(default=4, ge=0)
     groq_max_tokens: int = Field(default=4000, gt=0)
-    groq_reasoning_effort: str = ""  # only for the gpt-oss models
+    groq_reasoning_effort: str = "low"  # only for the gpt-oss models
 
     # LangSmith observability
     langsmith_tracing: bool = False

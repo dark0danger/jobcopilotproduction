@@ -80,3 +80,18 @@ def test_find_quote_ignores_case_and_spacing():
     assert find_quote("document assistant on langgraph", text) == "document assistant on LangGraph"
     assert find_quote("Python and SQL", "python   and sql for services") == "python   and sql"
     assert find_quote("not in the cv", text) is None
+
+
+def test_find_quote_checks_word_boundaries():
+    assert find_quote("sql", "PostgreSQL in production") is None
+    assert find_quote("java", "JavaScript apps") is None
+    assert find_quote("git", "digital products") is None
+    assert find_quote("PostgreSQL", "PostgreSQL in production") == "PostgreSQL"
+    assert find_quote("C++", "We use C++ daily") == "C++"
+
+
+def test_mentions_does_not_confuse_c_with_cpp():
+    assert not mentions("We use C++ daily", "c")
+    assert not mentions("Built on C#", "c")
+    assert mentions("We use C++ daily", "c++")
+    assert mentions("Python+SQL stack", "python")

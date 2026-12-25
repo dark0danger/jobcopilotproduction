@@ -3,15 +3,17 @@
 import time
 import uuid
 
+# pyrefly: ignore[missing-import]
 import groq
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage
+# pyrefly: ignore[missing-import]
 from langgraph_supervisor import create_supervisor
 
 from agents.stage_tools import Workspace
 from agents.tools import load_case
 from agents.workers import create_workers
-from core.models import JobCopilotResult
+from core.models import CaseInput, JobCopilotResult, JobPosting
 from infra.config import get_settings
 from infra.llm import get_llm
 
@@ -38,13 +40,14 @@ def build_graph(llm: BaseChatModel, workers: list):
     return workflow.compile()
 
 
-def run_job_copilot(
-    user_input: str | list[str],
+def run_workspace(
+    case: CaseInput,
+    cv_text: str,
+    jobs: dict[str, JobPosting],
     llm: BaseChatModel | None = None,
-    max_attempts: int = 4,
+    max_attempts: int = 5,
 ) -> JobCopilotResult:
-    """Run the pipeline for one case and return the checked result."""
-    case, cv_text, jobs = load_case(user_input)
+    """Run the pipeline on an already loaded CV and job map."""
     model = llm if llm is not None else get_llm()
     workspace = Workspace(case, cv_text, jobs)
     workers = create_workers(model, workspace, jobs)
@@ -75,6 +78,7 @@ def run_job_copilot(
                 {"messages": [HumanMessage(content=task)]},
                 {"recursion_limit": get_settings().max_agent_steps * 5},
             )
+            error = None
             reply = str(state["messages"][-1].content)[:500]
             print(f"Attempt {attempts} finished in {time.perf_counter() - started:.1f}s: {reply}", flush=True)
         except groq.RateLimitError as exc:
@@ -82,6 +86,11 @@ def run_job_copilot(
             if attempt < max_attempts - 1:
                 time.sleep(20)
         except groq.BadRequestError as exc:
+            # Groq occasionally rejects a malformed tool-call JSON from the model.
+            if "tool_use_failed" in str(exc) and attempt < max_attempts - 1:
+                error = exc
+                print(f"Attempt {attempts} hit tool_use_failed, retrying {missing}...", flush=True)
+                continue
             raise RuntimeError(
                 "Groq rejected the request. Check the model name, the request size and the tool "
                 f"schemas. Provider error: {exc}"
@@ -104,3 +113,13 @@ def run_job_copilot(
         trace=workspace.trace,
         run_id=str(uuid.uuid4()),
     )
+
+
+def run_job_copilot(
+    user_input: str | list[str],
+    llm: BaseChatModel | None = None,
+    max_attempts: int = 5,
+) -> JobCopilotResult:
+    """Run the pipeline for one case and return the checked result."""
+    case, cv_text, jobs = load_case(user_input)
+    return run_workspace(case, cv_text, jobs, llm=llm, max_attempts=max_attempts)

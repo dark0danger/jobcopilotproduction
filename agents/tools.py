@@ -11,7 +11,7 @@ from langchain_core.tools import tool
 
 from core.models import CaseInput, JobPosting
 from core.rules import extract_skills
-from infra.config import get_settings
+from infra.config import PROJECT_ROOT, get_settings
 
 
 def _dump(data) -> str:
@@ -49,7 +49,7 @@ def load_case(user_input: str | list[str]) -> tuple[CaseInput, str, dict[str, Jo
         raise ValueError("no input was given.")
 
     jobs = load_jobs()
-    root = get_settings().sample_cases_path.parents[1]
+    root = PROJECT_ROOT
 
     case = next((c for c in load_cases() if c.case_id.lower() == values[0].lower()), None)
     if case is not None:

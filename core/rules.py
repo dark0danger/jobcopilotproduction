@@ -5,7 +5,6 @@ match scores, gap priorities and quote checks are plain Python, so a test can
 run them in milliseconds and the model cannot invent a score.
 """
 
-import math
 import re
 
 MUST_HAVE_WEIGHT = 2.0
@@ -63,7 +62,7 @@ SKILL_ALIASES = {
 def _alias_pattern(alias: str) -> str:
     """Regex for one alias: whole words, spaces and hyphens are interchangeable."""
     words = [re.escape(word) for word in alias.split()]
-    return r"(?<![a-z0-9])" + r"[\s\-_/]*".join(words) + r"(?![a-z0-9])"
+    return r"(?<![a-z0-9])" + r"[\s\-_/]*".join(words) + r"(?![a-z0-9])(?!\+\+|#)"
 
 
 SKILL_PATTERNS = {
@@ -116,7 +115,9 @@ def find_quote(quote: str, text: str) -> str | None:
     wanted = quote.strip(" \"'.…“”")
     if not wanted:
         return None
-    pattern = r"\s+".join(re.escape(word) for word in wanted.split())
+    prefix = r"(?<![a-z0-9])" if wanted[0].isalnum() else ""
+    suffix = r"(?![a-z0-9])" if wanted[-1].isalnum() else ""
+    pattern = prefix + r"\s+".join(re.escape(word) for word in wanted.split()) + suffix
     match = re.search(pattern, text, flags=re.IGNORECASE)
     return match.group(0) if match else None
 
@@ -165,8 +166,3 @@ def compute_priority(impact: int, demand: int, effort: int) -> float:
 def rank_actions(actions) -> list:
     """Order gap actions by priority, then demand, then impact."""
     return sorted(actions, key=lambda action: (action.priority_score, action.demand, action.impact), reverse=True)
-
-
-def is_finite(value: float) -> bool:
-    """NaN and infinity cannot be ranked or printed, so the models reject them."""
-    return isinstance(value, (int, float)) and math.isfinite(float(value))

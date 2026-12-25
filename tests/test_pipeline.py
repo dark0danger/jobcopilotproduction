@@ -237,3 +237,58 @@ def test_cli_demo_writes_the_report(tmp_path):
     report = (tmp_path / "report.md").read_text(encoding="utf-8")
     assert "Job Copilot report" in report
     assert "Northwind Labs" in report
+
+
+def test_relative_cv_path_uses_project_root(tmp_path, monkeypatch):
+    cases = tmp_path / "cases.json"
+    cases.write_text(
+        json.dumps([{"case_id": "rel", "cv_path": "data/cv.txt", "job_ids": ["JOB-001"]}]),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(get_settings(), "sample_cases_path", cases)
+
+    case, cv_text, jobs = load_case("rel")
+    assert case.case_id == "rel"
+    assert "Omar Khaled" in cv_text
+    assert "JOB-001" in jobs
+
+
+def test_scripted_letter_handles_no_matches():
+    from langchain_core.messages import ToolMessage
+
+    model = ScriptedChatModel()
+    messages = [
+        ToolMessage(
+            content=json.dumps([{"job_id": "J1", "title": "Dev", "company": "Acme", "matched": [], "missing": ["rust"]}]),
+            name="get_matches",
+            tool_call_id="1",
+        ),
+        ToolMessage(
+            content=json.dumps({"name": "Alex", "strengths": ["Shipped internal Python tools"]}),
+            name="get_profile",
+            tool_call_id="2",
+        ),
+    ]
+    reply = model._letter_agent(messages)
+    letter = reply.tool_calls[0]["args"]["letters"][0]
+    assert letter["claims"] == []
+    assert "Shipped internal Python tools" in letter["body"]
+    assert "document assistant" not in letter["body"]
+
+
+def test_scripted_agents_stop_on_tool_error():
+    from langchain_core.messages import ToolMessage
+
+    model = ScriptedChatModel()
+    assert "ERROR" in model._profile_agent(
+        [ToolMessage(content="ERROR: bad quote", name="submit_profile", tool_call_id="1")]
+    ).content
+    assert "ERROR" in model._match_agent(
+        [ToolMessage(content="ERROR: unknown job", name="submit_match", tool_call_id="2")]
+    ).content
+    assert "ERROR" in model._gap_agent(
+        [ToolMessage(content="ERROR: missing action", name="submit_gaps", tool_call_id="3")]
+    ).content
+    assert "ERROR" in model._letter_agent(
+        [ToolMessage(content="ERROR: too short", name="submit_letters", tool_call_id="4")]
+    ).content

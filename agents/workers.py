@@ -4,6 +4,7 @@ Each one has a narrow job, its own tools and a prompt that says what it may
 not do. The numbers are never theirs to decide.
 """
 
+# pyrefly: ignore[missing-import]
 import groq
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelRetryMiddleware
@@ -65,11 +66,11 @@ def create_workers(
     stage = create_stage_tools(workspace)
 
     def agent(name: str, tools: list, prompt: str):
-        # Groq rate limits are common on the free tier, so retry instead of failing a run.
+        # Free-tier rate limits happen often; ChatGroq handles short retries first.
         retry = ModelRetryMiddleware(
-            max_retries=3,
+            max_retries=2,
             retry_on=(groq.RateLimitError,),
-            initial_delay=20.0,
+            initial_delay=15.0,
             on_failure="error",
         )
         return create_agent(

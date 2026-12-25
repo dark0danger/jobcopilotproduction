@@ -165,3 +165,78 @@ def test_letter_cannot_claim_an_unmatched_skill():
 def test_every_job_needs_a_letter():
     with pytest.raises(ValidationError, match="one letter for every matched job"):
         JobCopilotResult(profile=_profile(), matches=[_match()], gaps=_gaps(), letters=[])
+
+
+def test_match_verdict_checks_the_real_score():
+    with pytest.raises(ValidationError, match="verdict"):
+        JobMatch(
+            job_id="JOB-001",
+            title="ML Engineer",
+            company="Northwind Labs",
+            requirements=[
+                JobRequirement(skill="python", must_have=True),
+                JobRequirement(skill="sql", must_have=True),
+                JobRequirement(skill="docker", must_have=True),
+                JobRequirement(skill="aws", must_have=True),
+            ],
+            matched=["python", "sql", "docker"],
+            missing=["aws"],
+            score=74.96,
+            verdict="possible",
+            summary="Close to strong.",
+        )
+
+
+def test_blank_letter_is_rejected():
+    with pytest.raises(ValidationError):
+        CoverLetter(job_id="JOB-001", body=" " * 90, claims=["python"])
+
+
+def test_match_cannot_claim_a_skill_outside_the_profile():
+    match = _match().model_copy(
+        update={
+            "matched": ["python", "kubernetes"],
+            "missing": ["terraform"],
+            "score": 80.0,
+            "verdict": "strong",
+        }
+    )
+    with pytest.raises(ValidationError, match="not in profile"):
+        JobCopilotResult(
+            profile=_profile(),
+            matches=[match],
+            gaps=[_gaps()[1]],
+            letters=[CoverLetter(job_id="JOB-001", body=LETTER, claims=["python"])],
+        )
+
+
+def test_match_cannot_mark_a_profile_skill_missing():
+    match = _match().model_copy(
+        update={
+            "requirements": [
+                JobRequirement(skill="python", must_have=True),
+                JobRequirement(skill="docker", must_have=True),
+            ],
+            "matched": ["python"],
+            "missing": ["docker"],
+            "score": 50.0,
+            "verdict": "possible",
+        }
+    )
+    gap = GapAction(
+        action_id="GAP-001",
+        skill="docker",
+        description="Use containers more.",
+        impact=3,
+        effort=2,
+        demand=1,
+        priority_score=1.5,
+        related_job_ids=["JOB-001"],
+    )
+    with pytest.raises(ValidationError, match="profile skills as missing"):
+        JobCopilotResult(
+            profile=_profile(),
+            matches=[match],
+            gaps=[gap],
+            letters=[CoverLetter(job_id="JOB-001", body=LETTER, claims=["python"])],
+        )

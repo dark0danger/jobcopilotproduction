@@ -15,7 +15,7 @@ from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic import Field
 
-from core.rules import canonical_skill, extract_skills, mentions
+from core.rules import extract_skills, mentions
 from infra.config import Settings, get_settings
 
 # The stage each submit tool belongs to, in the order the supervisor walks them.
@@ -61,6 +61,7 @@ def get_groq_llm(settings: Settings | None = None) -> BaseChatModel:
             "GROQ_API_KEY is missing. Put it in .env, or run with --demo to use the scripted model."
         )
 
+    # pyrefly: ignore[missing-import]
     from langchain_groq import ChatGroq
 
     configure_langsmith(cfg)
@@ -171,7 +172,10 @@ class ScriptedChatModel(BaseChatModel):
         return AIMessage(content="All four stages are saved.")
 
     def _profile_agent(self, messages: list[BaseMessage]) -> AIMessage:
-        if _results(messages, "submit_profile"):
+        submitted = _results(messages, "submit_profile")
+        if submitted:
+            if submitted[-1].startswith("ERROR"):
+                return AIMessage(content=submitted[-1])
             return AIMessage(content="Profile saved.")
 
         cv = _payloads(messages, "read_cv")
@@ -201,6 +205,9 @@ class ScriptedChatModel(BaseChatModel):
         )
 
     def _match_agent(self, messages: list[BaseMessage]) -> AIMessage:
+        attempts = _results(messages, "submit_match")
+        if attempts and attempts[-1].startswith("ERROR"):
+            return AIMessage(content=attempts[-1])
         saved = {payload.get("job_id") for payload in _payloads(messages, "submit_match")}
         jobs = _payloads(messages, "list_jobs")
         if not jobs:
@@ -233,7 +240,10 @@ class ScriptedChatModel(BaseChatModel):
         return AIMessage(content="Matches saved.")
 
     def _gap_agent(self, messages: list[BaseMessage]) -> AIMessage:
-        if _results(messages, "submit_gaps"):
+        submitted = _results(messages, "submit_gaps")
+        if submitted:
+            if submitted[-1].startswith("ERROR"):
+                return AIMessage(content=submitted[-1])
             return AIMessage(content="Gaps saved.")
 
         matches = _payloads(messages, "get_matches")
@@ -257,7 +267,10 @@ class ScriptedChatModel(BaseChatModel):
         return _call("submit_gaps", {"actions": actions})
 
     def _letter_agent(self, messages: list[BaseMessage]) -> AIMessage:
-        if _results(messages, "submit_letters"):
+        submitted = _results(messages, "submit_letters")
+        if submitted:
+            if submitted[-1].startswith("ERROR"):
+                return AIMessage(content=submitted[-1])
             return AIMessage(content="Letters saved.")
 
         matches = _payloads(messages, "get_matches")
@@ -269,15 +282,22 @@ class ScriptedChatModel(BaseChatModel):
             return _call("get_profile", {})
 
         name = profile[-1]["name"]
+        strengths = profile[-1].get("strengths") or []
+        highlight = f"From my CV: {strengths[0]}." if strengths else "I can pick up new tools quickly on real work."
         letters = []
         for match in matches[-1]:
             claims = match["matched"][:4]
-            worked = ", ".join(claims[:-1]) + f" and {claims[-1]}" if len(claims) > 1 else claims[0]
+            if len(claims) > 1:
+                worked = ", ".join(claims[:-1]) + f" and {claims[-1]}"
+                skills_line = f"I work with {worked}, and they line up well with what you need here."
+            elif claims:
+                skills_line = f"I work with {claims[0]}, and it lines up well with what you need here."
+            else:
+                skills_line = "This stack is newer for me, and I want to build it out with a practical team."
             body = (
                 f"Dear {match['company']} team,\n\n"
-                f"I am applying for the {match['title']} role. I work with {worked}, "
-                f"mostly on agent systems and the services around them. "
-                f"On my last project I shipped a document assistant that forty people used daily.\n\n"
+                f"I am applying for the {match['title']} role. {skills_line} "
+                f"{highlight}\n\n"
                 f"Best,\n{name}"
             )
             letters.append({"job_id": match["job_id"], "body": body, "claims": claims})

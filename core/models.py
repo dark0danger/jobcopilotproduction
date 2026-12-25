@@ -103,7 +103,7 @@ class JobMatch(BaseModel):
         )
         if not math.isclose(self.score, expected, abs_tol=0.05):
             raise ValueError("score does not match the requirement weights.")
-        if self.verdict != verdict_for(self.score):
+        if self.verdict != verdict_for(expected):
             raise ValueError("verdict does not match the score.")
         return self
 
@@ -137,7 +137,7 @@ class CoverLetter(BaseModel):
     """A short letter for one job."""
 
     job_id: NonEmptyStr
-    body: str = Field(..., min_length=80)
+    body: Annotated[str, StringConstraints(strip_whitespace=True, min_length=80)]
     claims: list[NonEmptyStr] = Field(default_factory=list)
 
     @field_validator("claims")
@@ -181,6 +181,19 @@ class JobCopilotResult(BaseModel):
             raise ValueError("there must be one letter for every matched job.")
 
         match_by_id = {match.job_id: match for match in self.matches}
+        profile_skills = {evidence.skill for evidence in self.profile.skills}
+        for match in self.matches:
+            ghost = set(match.matched) - profile_skills
+            if ghost:
+                raise ValueError(
+                    f"match for {match.job_id} claims skills not in profile: {sorted(ghost)}"
+                )
+            wrongly_missing = set(match.missing) & profile_skills
+            if wrongly_missing:
+                raise ValueError(
+                    f"match for {match.job_id} marks profile skills as missing: {sorted(wrongly_missing)}"
+                )
+
         for letter in self.letters:
             match = match_by_id[letter.job_id]
             unproven = set(letter.claims) - set(match.matched)
