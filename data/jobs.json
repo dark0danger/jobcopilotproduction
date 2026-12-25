@@ -1,0 +1,20 @@
+[
+  {
+    "job_id": "JOB-001",
+    "title": "ML Engineer",
+    "company": "Northwind Labs",
+    "text": "ML Engineer at Northwind Labs\n\nWe are a small team building a document assistant for law firms.\n\nWhat you will do\n- Build and maintain RAG pipelines over customer documents\n- Ship services with FastAPI and keep them running in Docker\n- Design agent workflows with LangGraph or a similar framework\n- Work with the data team on the SQL models behind the search\n\nWhat we expect\n- 3+ years of Python in production\n- Hands-on experience with LangChain or LangGraph\n- Comfortable with PostgreSQL\n- Kubernetes is a plus\n- Terraform experience is nice to have\n"
+  },
+  {
+    "job_id": "JOB-002",
+    "title": "Senior AI Engineer",
+    "company": "Cairo Analytics",
+    "text": "Senior AI Engineer at Cairo Analytics\n\nYou will own the agent platform we sell to banks.\n\nWhat we expect\n- Python, LangGraph and LangChain in production\n- AWS, Docker and Kubernetes\n- Spark and Airflow for the data side\n- PostgreSQL\n- A plus: Terraform\n"
+  },
+  {
+    "job_id": "JOB-003",
+    "title": "Backend Engineer",
+    "company": "Souq Digital",
+    "text": "Backend Engineer at Souq Digital\n\nWe run the checkout for a few large shops.\n\nWhat you will do\n- Keep the order service in Go and Python healthy\n- Run everything on Kubernetes\n- Manage infrastructure with Terraform\n- Own the PostgreSQL schema and the Kafka topics\n- Package services with Docker and ship them through GitHub Actions\n"
+  }
+]

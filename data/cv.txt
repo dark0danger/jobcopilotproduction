@@ -1,0 +1,27 @@
+Omar Khaled
+AI Engineer
+
+Summary
+AI engineer with 4 years of experience building agent systems and the services around them. Comfortable owning a feature from the first prototype to a deployed container.
+
+Skills
+- Python and SQL for services and data work
+- LangChain, LlamaIndex and LangGraph for multi-agent systems
+- FastAPI for HTTP services, with Pydantic schemas
+- Docker for packaging, GitHub Actions for CI
+- PostgreSQL and Redis in production
+- PyTorch and scikit-learn for models
+- RAG pipelines over internal documents, with evaluation
+- AWS EC2 and S3 for hosting
+
+Experience
+AI Engineer, Fekra Labs, 2023 - now
+- Built a document assistant on LangGraph and a vector store, used by forty people daily
+- Cut the average answer time from 9s to 3s by caching tool calls
+
+Data Analyst, Nile Retail, 2021 - 2023
+- Wrote the SQL behind the weekly stock report
+- Moved the team from spreadsheets to a Python pipeline
+
+Education
+BSc Computer Science, Cairo University, 2021

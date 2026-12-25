@@ -1,0 +1,17 @@
+[
+  {
+    "case_id": "case0",
+    "cv_path": "data/cv.txt",
+    "job_ids": ["JOB-001", "JOB-002"]
+  },
+  {
+    "case_id": "case1",
+    "cv_path": "data/cv.txt",
+    "job_ids": ["JOB-003"]
+  },
+  {
+    "case_id": "case2",
+    "cv_path": "data/cv.txt",
+    "job_ids": ["JOB-001", "JOB-002", "JOB-003"]
+  }
+]
